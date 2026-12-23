@@ -31,10 +31,10 @@
 
 | 라이브러리 | 사용 버전 |
 |---|---|
-| https://github.com/softm/hannun-admob-android | 4416df5dafb110887ba7ad64951d6984a04b6da6 |
+| https://github.com/softm/hannun-admob-android | 1.0.8 |
 | https://github.com/softm/hannun-in-app-update-android | 1.0.0 |
 
-AdMob은 [공통 PR #1](https://github.com/softm/hannun-admob-android/pull/1)의 수정 commit에 고정합니다. 이전 버전은 광고가 준비되지 않았을 때 종료 버튼이 활성화되지 않았습니다. 신규 앱만 수정 commit을 사용하며 기존 앱과 공통 main은 변경하지 않습니다. 수정은 광고의 노출 여부와 무관하게 종료를 허용하고, 광고가 없는 동안 빈 300×250 영역을 만들지 않습니다.
+AdMob은 [공통 1.0.8](https://github.com/softm/hannun-admob-android/tree/1.0.8)을 사용합니다. 기존 상속한눈 전용 수정 commit의 종료 기능이 공통 릴리스에 통합되었습니다. WebView 대화상자 닫기와 뒤로가기를 우선하고, 루트에서는 공통 종료 확인창을 호출합니다. 광고 억제·미동의·미로딩 상태에서도 즉시 종료하거나 개발자 다른 앱을 볼 수 있으며, 광고가 없을 때 빈 300×250 영역을 만들지 않습니다. 페이지 로딩·오류·민감한 입력 및 잠금/복원·인쇄 중 광고 억제 정책을 유지합니다.
 
 라이브러리 버전은 gradle.properties에서 고정합니다. 업데이트 시 README와 실제 클래스 API를 확인하고 앱 테스트를 수행합니다.
 
@@ -82,6 +82,7 @@ exportBackup/importBackup은 application:sangsokhannun, version 1, PBKDF2-SHA256
 ## 검증 범위
 
 - URL 정책 unit test는 허용 origin/path, 비슷한 공격자 도메인, sibling Pages 앱, 경로 이동, 임의 scheme, AdFit 차단을 확인합니다.
+- 광고 억제 정책과 실제 1.0.8 의존성의 종료·취소·개발자 앱 버튼 및 중복 열기 방지를 Robolectric으로 검증합니다. SDK 초기화 및 실광고 요청은 테스트에서 실행하지 않습니다.
 - 개발 APK 빌드와 테스트 결과는 Actions에서 확인합니다.
 - 실제 광고 송출·UMP 지역별 동의·복원 파일 선택·인쇄·회전·백그라운드 복귀는 실제 Android 기기에서 확인해야 합니다.
 - Play 업데이트는 Play 내부 테스트에 이전 versionCode와 새 versionCode를 등록해 별도로 검증합니다.

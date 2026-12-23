@@ -6,6 +6,10 @@ import java.net.URI
 internal object WebPolicy {
     const val ORIGIN = "https://softm.github.io"
     private const val PATH_PREFIX = "/sangsokhannun/"
+    // Fail closed during loading, errors, sensitive input/lock/backup, or printing.
+    fun shouldSuppressAds(pageReady: Boolean, pageSensitive: Boolean, printing: Boolean): Boolean =
+        !pageReady || pageSensitive || printing
+
     fun isTrusted(raw: String?): Boolean = runCatching {
         val uri = URI(raw ?: return false)
         uri.scheme == "https" && uri.host == "softm.github.io" &&
