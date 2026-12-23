@@ -24,6 +24,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -79,4 +80,5 @@ dependencies {
     implementation("com.github.softm:hannun-admob-android:" + providers.gradleProperty("hannunAdmobVersion").get())
     implementation("com.github.softm:hannun-in-app-update-android:" + providers.gradleProperty("hannunUpdateVersion").get())
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

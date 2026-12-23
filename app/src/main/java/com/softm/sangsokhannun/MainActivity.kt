@@ -178,6 +178,7 @@ class MainActivity : ComponentActivity() {
             BuildConfig.ADMOB_INTERSTITIAL_ID, BuildConfig.ADMOB_EXIT_ID
         ))
         updater = HannunInAppUpdateManager(this) { /* Native library owns update prompts. */ }
+        syncAdSuppression() // Keep ads off until the first trusted page is ready.
         ads.start()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -231,7 +232,7 @@ class MainActivity : ComponentActivity() {
                 pageSensitive = false
                 progress.visibility = View.VISIBLE
                 errorPanel.visibility = View.GONE
-                if (::ads.isInitialized) ads.setSuppressed(true)
+                syncAdSuppression()
             }
             override fun onPageFinished(view: WebView, url: String?) {
                 if (!WebPolicy.isTrusted(url)) return
@@ -241,7 +242,7 @@ class MainActivity : ComponentActivity() {
                     "(function(){if(!document.getElementById('hannun-native-ad-style')){var s=document.createElement('style');s.id='hannun-native-ad-style';s.textContent='ins.kakao_ad_area,[data-adfit],.adfit-container{display:none!important;height:0!important;margin:0!important;padding:0!important;}';document.head.appendChild(s);}document.querySelectorAll('ins.kakao_ad_area,[data-adfit],.adfit-container').forEach(function(e){e.remove();});})();",
                     null
                 )
-                if (::ads.isInitialized && pageReady) ads.setSuppressed(pageSensitive)
+                syncAdSuppression()
             }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) showLoadError()
@@ -292,7 +293,7 @@ class MainActivity : ComponentActivity() {
             when (message.optString("type")) {
                 "sensitive" -> if (message.has("value") && message.get("value") is Boolean) {
                     pageSensitive = message.getBoolean("value")
-                    ads.setSuppressed(!pageReady || pageSensitive)
+                    syncAdSuppression()
                 }
                 "print" -> if (pageReady) printReport()
                 "exportBackup" -> if (pageReady) prepareExport(message)
@@ -342,12 +343,13 @@ class MainActivity : ComponentActivity() {
         }
     }
     private fun navigateBack() {
-        if (web.canGoBack()) web.goBack() else ads.showExitConfirmation { finish() }
+        // The shared 1.0.8 dialog always permits exit, even while ads are suppressed.
+        if (web.canGoBack()) web.goBack() else ads.showExitConfirmation()
     }
     private fun printReport() {
         if (!pageReady || !WebPolicy.isTrusted(web.url)) return
         returningFromPrint = true
-        ads.setSuppressed(true)
+        syncAdSuppression()
         val manager = getSystemService(PRINT_SERVICE) as PrintManager
         manager.print("상속한눈 상담 준비자료", web.createPrintDocumentAdapter("상속한눈 상담 준비자료"),
             PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build())
@@ -389,7 +391,12 @@ class MainActivity : ComponentActivity() {
         pageReady = false
         progress.visibility = View.GONE
         errorPanel.visibility = View.VISIBLE
-        if (::ads.isInitialized) ads.setSuppressed(true)
+        syncAdSuppression()
+    }
+    private fun syncAdSuppression() {
+        if (::ads.isInitialized) ads.setSuppressed(
+            WebPolicy.shouldSuppressAds(pageReady, pageSensitive, returningFromPrint)
+        )
     }
     override fun onResume() {
         super.onResume()
